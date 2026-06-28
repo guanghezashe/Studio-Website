@@ -1,0 +1,15 @@
+node_modules/
+tools/node_modules/
+dist/
+.vite/
+.agents/
+.codex/
+*.log
+*.tmp
+*.uploading
+*.compressed.mp4
+*.ffmpeg-pass*
+.env
+.env.*
+!.env.example
+

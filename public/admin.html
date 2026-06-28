@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>GUANGHE Studio | 作品后台</title>
+<link rel="stylesheet" href="assets/admin.css">
+<script src="projects/data.js" defer></script>
+<script src="assets/admin.js" defer></script>
+</head>
+<body class="admin-body">
+<nav class="navbar admin-nav" aria-label="后台导航">
+  <a href="index.html" class="logo" aria-label="返回网站首页">
+    <span class="logo-mark" aria-hidden="true">G</span>
+    <span>GUANGHE Admin</span>
+  </a>
+  <div class="admin-nav-actions">
+    <a class="btn btn-secondary" href="/works" target="_blank" rel="noopener">预览作品页</a>
+    <button class="btn btn-secondary" id="saveWebsiteBtn" type="button">保存到网站</button>
+    <button class="btn btn-primary" id="buildDeployBtn" type="button">生成部署文件夹</button>
+  </div>
+</nav>
+
+<main class="admin-shell">
+  <section class="admin-hero">
+    <div>
+      <span class="eyebrow">作品后台</span>
+      <h1>管理作品、封面和内容</h1>
+      <p>选择本地素材后会自动归档进项目；保存作品数据并一键生成可上传 GitHub Pages 的部署文件夹。</p>
+    </div>
+    <div class="admin-summary">
+      <strong id="projectCount">0</strong>
+      <span>当前作品</span>
+      <strong id="draftState">未修改</strong>
+      <span>草稿状态</span>
+    </div>
+  </section>
+
+  <section class="admin-toolbar" aria-label="后台工具">
+    <button class="btn btn-primary" id="newProjectBtn" type="button">新建作品</button>
+    <button class="btn btn-secondary" id="saveDraftBtn" type="button">保存本机草稿</button>
+    <button class="btn btn-secondary" id="saveWebsiteToolbarBtn" type="button">写入网站数据</button>
+    <button class="btn btn-secondary" id="clearDraftBtn" type="button">清除草稿</button>
+    <button class="btn btn-secondary" id="exportDataBtn" type="button">备用：导出 data.js</button>
+    <button class="btn btn-secondary" id="exportJsonBtn" type="button">导出 JSON</button>
+    <label class="btn btn-secondary file-button">
+      导入 JSON
+      <input id="importJsonInput" type="file" accept="application/json,.json">
+    </label>
+    <span id="adminStatus" class="admin-status" role="status" aria-live="polite"></span>
+  </section>
+
+  <section class="admin-layout">
+    <aside class="admin-panel project-browser" aria-label="作品列表">
+      <div class="panel-head">
+        <h2>作品列表</h2>
+        <input id="projectSearch" type="search" placeholder="搜索标题、标签、客户">
+      </div>
+      <div class="project-list" id="projectList"></div>
+    </aside>
+
+    <section class="admin-panel editor-panel" aria-label="作品编辑器">
+      <form id="projectForm">
+        <div class="editor-head">
+          <div>
+            <h2 id="editorTitle">新建作品</h2>
+            <p>字段会实时更新右侧预览。选择素材后会自动复制到当前作品的独立文件夹。</p>
+          </div>
+          <div class="editor-actions">
+            <button class="btn btn-secondary" id="duplicateBtn" type="button">复制</button>
+            <button class="btn btn-secondary danger" id="deleteBtn" type="button">删除</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            标题
+            <input id="titleInput" name="title" required>
+          </label>
+          <label>
+            分类
+            <select id="catInput" name="cat">
+              <option value="video">视频制作</option>
+              <option value="brand">品牌设计</option>
+              <option value="web">网站开发</option>
+              <option value="app">移动应用</option>
+              <option value="ai">AI 项目</option>
+            </select>
+          </label>
+          <label>
+            作品分类
+            <select id="workTypeInput" name="workType">
+              <option value="animation">产品动画</option>
+              <option value="selling-point">产品卖点</option>
+              <option value="still">产品静帧</option>
+            </select>
+          </label>
+          <label>
+            标签
+            <input id="tagsInput" name="tags" placeholder="视频, 面料, TVC">
+          </label>
+          <label>
+            日期
+            <input id="dateInput" name="date" placeholder="2026.06">
+          </label>
+          <label>
+            客户
+            <input id="clientInput" name="client" placeholder="品牌客户">
+          </label>
+          <label>
+            角色
+            <input id="roleInput" name="role" placeholder="导演 / 动画制作 / 后期">
+          </label>
+        </div>
+
+        <label>
+          列表简介
+          <textarea id="descInput" name="desc" rows="3" placeholder="作品在列表中的简短说明"></textarea>
+        </label>
+        <label>
+          详情描述
+          <textarea id="detailDescInput" name="detailDesc" rows="4" placeholder="打开弹窗后的项目说明"></textarea>
+        </label>
+
+        <div class="asset-grid">
+          <div class="asset-box">
+            <div class="asset-box-head">
+              <h3>封面</h3>
+              <label class="btn btn-secondary file-button">
+                上传封面
+                <input id="posterFileInput" type="file" accept="image/*">
+              </label>
+            </div>
+            <input id="posterInput" name="poster" placeholder="projects/xxx-poster.png">
+            <div class="asset-preview" id="posterPreview"></div>
+          </div>
+
+          <div class="asset-box">
+            <div class="asset-box-head">
+              <h3>内容文件</h3>
+              <label class="btn btn-secondary file-button">
+                上传视频/图片
+                <input id="mediaFileInput" type="file" accept="video/*,image/*">
+              </label>
+            </div>
+            <input id="videoInput" name="video" placeholder="projects/xxx.mp4">
+            <p class="field-help">如果是非视频项目，可以留空并设置图标/背景。</p>
+            <div class="form-grid mini">
+              <label>
+                图标
+                <input id="iconInput" name="icon" placeholder="🎬">
+              </label>
+              <label>
+                背景
+                <input id="bgInput" name="bg" placeholder="#111111">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <section class="detail-builder" aria-labelledby="detailBuilderTitle">
+          <div class="asset-box-head">
+            <div>
+              <h3 id="detailBuilderTitle">详情内容</h3>
+              <p class="field-help">添加文字、静帧、GIF 或双列图片组，用来生成独立作品详情页。</p>
+            </div>
+            <div class="builder-actions">
+              <button class="btn btn-secondary" id="addTextSectionBtn" type="button">添加文字</button>
+              <button class="btn btn-secondary" id="addImageSectionBtn" type="button">添加图片/GIF</button>
+              <button class="btn btn-secondary" id="addGridSectionBtn" type="button">添加双列图</button>
+            </div>
+          </div>
+          <div class="section-list" id="detailSectionList"></div>
+        </section>
+
+        <div class="admin-savebar">
+          <button class="btn btn-primary" type="submit">保存到列表</button>
+          <span class="field-help">“保存到列表”只更新编辑状态；点击顶部“保存到网站”才会正式写入项目文件。</span>
+        </div>
+      </form>
+    </section>
+
+    <aside class="admin-panel preview-panel" aria-label="作品预览">
+      <h2>实时预览</h2>
+      <div class="admin-preview-card" id="adminPreview"></div>
+      <div class="asset-instructions">
+        <h3>本地发布流程</h3>
+        <ol>
+          <li>新建作品并选择封面、视频或详情图片，素材会自动归档。</li>
+          <li>点击“保存到网站”，自动更新作品数据文件。</li>
+          <li>点击“生成部署文件夹”，完成后上传整个 `dist` 文件夹。</li>
+        </ol>
+        <p class="local-api-state" id="localApiState">正在连接本地文件服务…</p>
+      </div>
+    </aside>
+  </section>
+</main>
+</body>
+</html>
